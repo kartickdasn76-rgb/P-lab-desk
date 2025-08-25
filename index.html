@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patho Desk</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f5f5f5; }
+    header { background: #1976d2; color: white; padding: 15px; font-size: 20px; font-weight: bold; }
+    nav { display: flex; background: #e0e0e0; }
+    nav button { flex: 1; padding: 12px; border: none; cursor: pointer; background: #e0e0e0; font-weight: bold; }
+    nav button.active { background: white; border-bottom: 3px solid #1976d2; }
+    section { padding: 20px; display: none; opacity: 0; transition: opacity 0.3s ease; }
+    section.active { display: block; opacity: 1; }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #1976d2;
+      border-radius: 8px;
+      outline: none;
+      font-size: 16px;
+    }
+    .search-box button {
+      margin-left: 10px;
+      padding: 10px 15px;
+      background: #1976d2;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+    th { background: #f0f0f0; }
+    #testTable tbody tr:hover { background: #f1f1f1; }
+    tfoot td { font-weight: bold; background: #e0e0e0; }
+  </style>
+</head>
+<body>
+
+<header>Patho Desk</header>
+
+<nav>
+  <button class="tab active" onclick="openTab('search', event)">Search</button>
+  <button class="tab" onclick="openTab('appointment', event)">Appointment</button>
+  <button class="tab" onclick="openTab('admin', event)">Admin Panel</button>
+</nav>
+
+<section id="search" class="active">
+  <h2>Search Test Name</h2>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search test..." onkeyup="filterTable()">
+    <button type="button" onclick="resetTable()">Refresh</button>
+  </div>
+  <table id="testTable">
+    <thead>
+      <tr>
+        <th>Test Name</th>
+        <th>MRP</th>
+        <th>Dis Rate (%)</th>
+        <th>You Save</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Blood Sugar</td><td>300</td><td>10</td><td></td></tr>
+      <tr><td>Cholesterol</td><td>500</td><td>20</td><td></td></tr>
+      <tr><td>Urine Test</td><td>200</td><td>5</td><td></td></tr>
+      <tr><td>ECG</td><td>800</td><td>15</td><td></td></tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>Total</td>
+        <td id="totalMRP">0</td>
+        <td id="totalDiscount">0</td>
+        <td id="totalYouSave">0</td>
+      </tr>
+    </tfoot>
+  </table>
+</section>
+
+<section id="appointment">
+  <h2>Appointment Page</h2>
+  <p>Appointment features will be here.</p>
+</section>
+
+<section id="admin">
+  <h2>Admin Panel</h2>
+  <p>Permissions and settings will be here.</p>
+</section>
+
+<script>
+  function openTab(tabId, evt) {
+    document.querySelectorAll("section").forEach(sec => sec.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(btn => btn.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    evt.currentTarget.classList.add("active");
+  }
+
+  function filterTable() {
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let rows = document.querySelectorAll("#testTable tbody tr");
+    rows.forEach(row => {
+      let text = row.cells[0].innerText.toLowerCase();
+      row.style.display = text.includes(input) ? "" : "none";
+    });
+    updateTotals();
+  }
+
+  function resetTable() {
+    document.getElementById("searchInput").value = "";
+    filterTable();
+  }
+
+  function updateTotals() {
+    let rows = document.querySelectorAll("#testTable tbody tr");
+    let totalMRP = 0;
+    let totalYouSave = 0;
+    let totalDiscount = 0;
+
+    rows.forEach(row => {
+      if(row.style.display !== "none") {
+        let mrp = parseFloat(row.cells[1].innerText) || 0;
+        let disRate = parseFloat(row.cells[2].innerText) || 0;
+        let youSave = mrp - (mrp * disRate / 100);
+
+        row.cells[3].innerText = youSave.toFixed(2);
+
+        totalMRP += mrp;
+        totalDiscount += mrp * disRate / 100;
+        totalYouSave += youSave;
+      }
+    });
+
+    document.getElementById("totalMRP").innerText = totalMRP.toFixed(2);
+    document.getElementById("totalDiscount").innerText = totalDiscount.toFixed(2);
+    document.getElementById("totalYouSave").innerText = totalYouSave.toFixed(2);
+  }
+
+  updateTotals();
+</script>
+
+</body>
+</html>
